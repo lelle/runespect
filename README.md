@@ -51,8 +51,8 @@ In a window next to your app, an overlay inside it, or a Chrome DevTools tab.
 
 ## Why
 
-Svelte 5 has no maintained devtools: `svelte-devtools` stopped at Svelte 4. runespect reads none of
-Svelte's internals. A Vite plugin adds reporting code written in Svelte's public API, so it breaks
+`svelte-devtools` stopped at Svelte 4. runespect reads none of Svelte's internals and never changes
+a component's mode: legacy and runes components work as they are. A Vite plugin adds reporting code written in Svelte's public API, so it breaks
 only if that API does ([Architecture](docs/explanation/architecture.md)).
 
 ## Documentation
