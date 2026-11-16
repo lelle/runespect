@@ -5,6 +5,8 @@ code, such as its name, permissions and privacy answers. Change it together with
 summary, description, screenshots and promo tiles are marketing, and do not need to be in the
 repository.
 
+The listing: <https://chromewebstore.google.com/detail/runespect-svelte-5-devtoo/jndmkbfjemfpelpfeflhcbnjogmccggg>.
+
 ## Publisher
 
 - **Publisher:** runespect, shown as "Offered by" on the listing

@@ -2,7 +2,7 @@
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
   import ThemeSwitch from '#lib/ThemeSwitch.svelte';
-  import { REPO, SITE_URL } from '#lib/paths.ts';
+  import { CHROME_WEB_STORE, REPO, SITE_URL } from '#lib/paths.ts';
   import preview from '#lib/og.png';
   import '#lib/site.css';
   import favicon from '../../../../packages/extension/public/icons/icon-32.png';
@@ -63,7 +63,8 @@
 
 <footer class="site">
   <p>
-    <a href={REPO}>GitHub</a> · <a href={`${root}docs/`}>Docs</a> · MIT licence
+    <a href={REPO}>GitHub</a> · <a href={`${root}docs/`}>Docs</a> ·
+    <a href={CHROME_WEB_STORE}>Chrome Web Store</a> · MIT licence
   </p>
   <p>
     {#if data.build.unreleased}

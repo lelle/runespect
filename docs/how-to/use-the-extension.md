@@ -4,9 +4,13 @@ The extension shows the same panel as a **runespect** tab in Chrome DevTools, fe
 extension instead of the dev server. It needs Chrome 111 or newer, or another Chromium-based
 browser.
 
-## Install it from source
+## Install it
 
-Build the extension from a clone of the repository:
+Add it from the [Chrome Web Store](https://chromewebstore.google.com/detail/runespect-svelte-5-devtoo/jndmkbfjemfpelpfeflhcbnjogmccggg).
+
+## Build it from source
+
+To work on the extension, build it from a clone of the repository:
 
 ```sh
 pnpm install

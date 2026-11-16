@@ -12,6 +12,8 @@
 **[▶ Try it live](https://lelle.github.io/runespect/demo/)** — a small shop and the panel, no
 install
 
+**[Add to Chrome](https://chromewebstore.google.com/detail/runespect-svelte-5-devtoo/jndmkbfjemfpelpfeflhcbnjogmccggg)** — the panel as a tab in Chrome DevTools
+
 ![runespect next to a small shop: a value edited in the panel changes the shop](docs/images/edit.gif)
 
 ## Quick start

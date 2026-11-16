@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { TIER_DOCS_URL, TROUBLESHOOTING_URL } from '../packages/ui/src/status';
 import { RUNE_FAVICON, faviconOf } from './favicon';
-import { SITE_URL as PUBLISHED } from '../apps/site/src/lib/paths';
+import { CHROME_WEB_STORE, SITE_URL as PUBLISHED } from '../apps/site/src/lib/paths';
 
 // The project site as GitHub Pages serves it: built to site/ and served under /runespect/. The
 // site is prerendered, so every page and every link between them can be checked before it is
@@ -111,6 +111,18 @@ test('the front page leads to the demo and the docs', async ({ page }) => {
   await page.goto(SITE);
   await page.getByRole('link', { name: 'Read the docs' }).click();
   await expect(page.locator('main h1')).toHaveText('Docs');
+});
+
+test('the front page and the extension how-to link to the extension in the Chrome Web Store', async ({
+  page,
+}) => {
+  await page.goto(SITE);
+  await expect(page.getByRole('link', { name: 'Add to Chrome' })).toHaveAttribute(
+    'href',
+    CHROME_WEB_STORE,
+  );
+  await page.goto(`${SITE}docs/how-to/use-the-extension/`);
+  await expect(page.locator(`main a[href="${CHROME_WEB_STORE}"]`).first()).toBeVisible();
 });
 
 test('a docs page marks itself in the menu and links to its neighbours', async ({ page }) => {

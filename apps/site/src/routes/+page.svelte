@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import { CHROME_WEB_STORE } from '#lib/paths.ts';
   import edit from '../../../../docs/images/edit.gif';
   import glass from '../../../../packages/extension/public/icons/icon-128.png';
 
@@ -30,6 +31,7 @@
   <p class="actions">
     <a class="button primary" href="{root}demo/" data-sveltekit-reload>Try it live</a>
     <a class="button" href={`${root}docs/`}>Read the docs</a>
+    <a class="button" href={CHROME_WEB_STORE}>Add to Chrome</a>
   </p>
 
   <pre class="install"><code>npm install --save-dev @runespect/vite-plugin</code></pre>

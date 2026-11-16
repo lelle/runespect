@@ -2,6 +2,9 @@
 
 export const REPO = 'https://github.com/lelle/runespect';
 
+export const CHROME_WEB_STORE =
+  'https://chromewebstore.google.com/detail/runespect-svelte-5-devtoo/jndmkbfjemfpelpfeflhcbnjogmccggg';
+
 /** Where GitHub Pages publishes the site. */
 export const SITE_URL = 'https://lelle.github.io/runespect/';
 
