@@ -33,7 +33,14 @@ export type { TreeView, TreeViewOptions } from './treeNav';
 export type { TreeRow } from './treeNav';
 export { windowRange, scrollTopForRow, ROW_HEIGHT, OVERSCAN } from './virtual';
 export type { RowWindow } from './virtual';
-export { splitPercent, clampSplit, SPLIT_MIN, SPLIT_MAX } from './layout';
+export {
+  splitPercent,
+  clampSplit,
+  SPLIT_MIN,
+  SPLIT_MAX,
+  toolbarCollapsed,
+  TOOLBAR_FULL_MIN,
+} from './layout';
 export { loadSetting, saveSetting } from './persisted';
 export { dismissOn } from './dismiss';
 export { isTypingTarget } from './shortcuts';

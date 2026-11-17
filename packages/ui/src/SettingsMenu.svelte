@@ -1,6 +1,7 @@
 <svelte:options css="injected" />
 
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import { dismissOn } from './dismiss';
   import type { SettingItem } from './settings';
 
@@ -8,8 +9,21 @@
   // Escape or a click outside the whole control (gear + dropdown) closes it. The host passes `items`
   // and owns their state + persistence; this only presents and dismisses. Used in the panel toolbar
   // and overlay header. `footer` holds inert lines (the panel's build identity), set apart from the
-  // rows above so it never reads as another setting.
-  let { items, footer = [] }: { items: SettingItem[]; footer?: string[] } = $props();
+  // rows above so it never reads as another setting. A narrow panel shows it as ☰ (`glyph`, `label`)
+  // with toolbar controls above the settings: `head` renders those rows and gets `close`.
+  let {
+    items,
+    footer = [],
+    glyph = '⚙',
+    label = 'Settings',
+    head,
+  }: {
+    items: SettingItem[];
+    footer?: string[];
+    glyph?: string;
+    label?: string;
+    head?: Snippet<[close: () => void]>;
+  } = $props();
 
   let open = $state(false);
   let rootEl: HTMLElement;
@@ -40,17 +54,18 @@
     type="button"
     class="gear"
     data-testid="runespect-settings"
-    aria-label="Settings"
+    aria-label={label}
     aria-expanded={open}
-    onclick={toggle}>⚙</button
+    onclick={toggle}>{glyph}</button
   >
   {#if open}
     <ul
       class="rs-settings-menu"
       data-testid="runespect-settings-menu"
-      aria-label="Settings"
+      aria-label={label}
       style="top:{top}px;right:{right}px"
     >
+      {@render head?.(() => (open = false))}
       {#each items as item (item.label)}
         <li>
           {#if item.kind === 'select'}
