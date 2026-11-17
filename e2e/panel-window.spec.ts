@@ -305,3 +305,63 @@ test('every file the panel window loads is served with its type', async ({ conte
   const untyped = Object.entries(types).filter(([, type]) => type === 'application/octet-stream');
   expect(untyped).toEqual([]);
 });
+
+// A side-docked DevTools tab is narrow. Below the full-toolbar width (TOOLBAR_FULL_MIN, a 600 px
+// toolbar, in packages/ui/src/layout.ts) pick, filter and a status dot stay and the rest moves behind ☰; at and
+// above it every field shows its whole placeholder. Nothing may run past the toolbar's edge.
+async function toolbarFits(panel: import('@playwright/test').Page) {
+  return panel.locator('.toolbar').evaluate((bar) => {
+    const edge = bar.getBoundingClientRect().right;
+    const overflow = [...bar.children]
+      .filter((el) => el.getBoundingClientRect().right > edge + 1)
+      .map((el) => el.className);
+    const ctx = document.createElement('canvas').getContext('2d')!;
+    const clipped = [...bar.querySelectorAll('input')]
+      .filter((input) => {
+        const style = getComputedStyle(input);
+        ctx.font = style.font;
+        const inner =
+          input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        return ctx.measureText(input.placeholder).width > inner + 1;
+      })
+      .map((input) => input.placeholder);
+    return { overflow, clipped };
+  });
+}
+
+test('a narrow panel keeps pick, filter and a status dot, and moves the rest behind ☰', async ({
+  context,
+}) => {
+  const app = await context.newPage();
+  await app.goto('/?case=narrow');
+  const panel = await context.newPage();
+  await panel.setViewportSize({ width: 400, height: 600 });
+  await panel.goto('/__runespect/?source=/?case=narrow');
+  await expect(panel.locator('[data-select="Counter"]').first()).toBeVisible();
+
+  await expect(panel.locator('[data-testid="runespect-status-dot"]')).toBeVisible();
+  await expect(panel.locator('[data-testid="runespect-exclude"]')).toHaveCount(0);
+  expect(await toolbarFits(panel)).toEqual({ overflow: [], clipped: [] });
+
+  await panel.getByRole('button', { name: 'Menu' }).click();
+  const menu = panel.locator('[data-testid="runespect-settings-menu"]');
+  await expect(menu.locator('[data-testid="runespect-status"]')).toHaveText('Live');
+  await expect(menu.locator('[data-testid="runespect-exclude"]')).toBeVisible();
+  await expect(menu.locator('[data-setting="Theme"]')).toBeVisible();
+});
+
+test('at the full-toolbar width every toolbar field shows its whole placeholder', async ({
+  context,
+}) => {
+  const app = await context.newPage();
+  await app.goto('/?case=full-toolbar');
+  const panel = await context.newPage();
+  // A 600 px toolbar inside the panel's 8 px padding on each side.
+  await panel.setViewportSize({ width: 616, height: 600 });
+  await panel.goto('/__runespect/?source=/?case=full-toolbar');
+  await expect(panel.locator('[data-select="Counter"]').first()).toBeVisible();
+
+  await expect(panel.locator('[data-testid="runespect-status"]')).toHaveText('Live');
+  await expect(panel.locator('[data-testid="runespect-exclude"]')).toBeVisible();
+  expect(await toolbarFits(panel)).toEqual({ overflow: [], clipped: [] });
+});

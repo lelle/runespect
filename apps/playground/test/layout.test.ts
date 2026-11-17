@@ -1,5 +1,12 @@
 import { test, expect } from 'vitest';
-import { splitPercent, clampSplit, SPLIT_MIN, SPLIT_MAX } from '@runespect/ui/internal';
+import {
+  splitPercent,
+  clampSplit,
+  SPLIT_MIN,
+  SPLIT_MAX,
+  toolbarCollapsed,
+  TOOLBAR_FULL_MIN,
+} from '@runespect/ui/internal';
 
 test('splitPercent: pane width % from the pointer position within the container', () => {
   expect(splitPercent(100, 0, 200)).toBe(50); // halfway
@@ -16,4 +23,10 @@ test('clampSplit: bounds a percentage to [min, max]', () => {
   expect(clampSplit(45)).toBe(45);
   expect(clampSplit(5)).toBe(SPLIT_MIN);
   expect(clampSplit(95)).toBe(SPLIT_MAX);
+});
+
+test('toolbarCollapsed: below the full-toolbar width the toolbar collapses into a menu', () => {
+  expect(toolbarCollapsed(TOOLBAR_FULL_MIN - 1)).toBe(true);
+  expect(toolbarCollapsed(TOOLBAR_FULL_MIN)).toBe(false);
+  expect(toolbarCollapsed(0)).toBe(false); // unmeasured (jsdom, before layout): keep the full bar
 });

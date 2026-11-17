@@ -23,7 +23,7 @@
 
   import { loadSetting, saveSetting } from './persisted';
   import { isTypingTarget } from './shortcuts';
-  import { clampSplit } from './layout';
+  import { clampSplit, toolbarCollapsed } from './layout';
   import { dismissOn } from './dismiss';
   import { untrack } from 'svelte';
   import { themeStyle, THEMES, type ThemeSetting } from './theme';
@@ -38,7 +38,7 @@
   import History from './History.svelte';
   import CommitDetail from './CommitDetail.svelte';
   import { panelStatus } from './status';
-  import { lastSeenLabel, sourceDetails, sourceLabel } from './sources';
+  import { lastSeenLabel, sourceDetails, sourceLabel, type Source } from './sources';
   import { startFollowing, followedIdOf, listedSources } from './follow';
   import type { Gap } from './numbering';
   import { Session } from './session';
@@ -319,6 +319,20 @@
     }
   }
 
+  // ── narrow toolbar ──
+  // A side-docked DevTools tab is narrow: below TOOLBAR_FULL_MIN the toolbar keeps pick, filter and a
+  // status dot, and hide, the chips and the settings move into one ☰ menu.
+  let toolbarEl = $state<HTMLElement>();
+  let toolbarWidth = $state(0);
+  let collapsed = $derived(toolbarCollapsed(toolbarWidth));
+  $effect(() => {
+    const el = toolbarEl;
+    if (!el || typeof ResizeObserver === 'undefined') return; // jsdom: stays full
+    const ro = new ResizeObserver(([entry]) => (toolbarWidth = entry.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
+
   // ── resizable tree/detail split ── (tree-pane width %, persisted; the divider itself lives in
   // <Split>, which the history tab reuses)
   let splitPct = $state(clampSplit(loadSetting('splitPct', 45)));
@@ -336,6 +350,60 @@
 </script>
 
 <svelte:window onkeydown={onShortcut} />
+
+{#snippet excludeField()}
+  <input
+    class="search exclude"
+    class:full={!collapsed}
+    type="search"
+    placeholder="Hide (name/file)…"
+    aria-label="Hide components by name or file"
+    data-testid="runespect-exclude"
+    title="Hide components by name or file (comma-separated); their children stay"
+    bind:value={exclude}
+  />
+{/snippet}
+
+{#snippet statusChip()}
+  <span
+    class="status-chip"
+    data-testid="runespect-status"
+    data-level={status.level}
+    title={status.detail}>{status.label}</span
+  >
+{/snippet}
+
+{#snippet sourceControl(page: Source, arrow: string, onclick: () => void)}
+  {#if sources.length > 1}
+    <button
+      class="source"
+      data-testid="runespect-source"
+      aria-expanded={sourcesOpen}
+      title="Choose which page to follow"
+      {onclick}>{sourceLabel(page)} · {sources.length} pages {arrow}</button
+    >
+  {:else}
+    <span class="source" data-testid="runespect-source">{sourceLabel(page)}</span>
+  {/if}
+{/snippet}
+
+<!-- The rows a narrow toolbar has no room for, above the settings in the ☰ menu. -->
+{#snippet menuHead(close: () => void)}
+  {#if status.level !== 'warn'}
+    <li class="menu-row"><span class="menu-key">Status</span>{@render statusChip()}</li>
+    {#if followed}
+      <li class="menu-row">
+        <span class="menu-key">Page</span>
+        {@render sourceControl(followed, '▸', () => {
+          close();
+          sourcesOpen = true;
+        })}
+      </li>
+    {/if}
+  {/if}
+  <li class="menu-row"><span class="menu-key">Hide</span>{@render excludeField()}</li>
+  <li class="menu-sep" role="separator"></li>
+{/snippet}
 
 <div
   class="runespect-panel"
@@ -356,7 +424,7 @@
       {/if}
     </div>
   {/if}
-  <div class="toolbar">
+  <div class="toolbar" bind:this={toolbarEl}>
     <button
       class="pick"
       class:active={picking}
@@ -367,6 +435,7 @@
     <input
       bind:this={searchEl}
       class="search"
+      class:full={!collapsed}
       type="search"
       placeholder="Filter (text or /regex/)"
       aria-label="Filter components by name"
@@ -378,39 +447,27 @@
     {#if search.status}
       <span class="search-count" data-testid="runespect-search-count">{search.status}</span>
     {/if}
-    <input
-      class="search exclude"
-      type="search"
-      placeholder="Hide (name/file)…"
-      aria-label="Hide components by name or file"
-      data-testid="runespect-exclude"
-      title="Hide components by name or file (comma-separated); their children stay"
-      bind:value={exclude}
-    />
+    {#if !collapsed}
+      {@render excludeField()}
+    {/if}
     {#if status.level !== 'warn'}
-      <!-- Collapsed: a chip, so you can always tell Live from Names only or a capture without losing a row. -->
-      <span
-        class="status-chip"
-        data-testid="runespect-status"
-        data-level={status.level}
-        title={status.detail}>{status.label}</span
-      >
-      <!-- Which page, beside the tier rather than inside it, so each element says one thing. -->
-      {#if followed}
-        <span class="status-chip source-chip" title={sourceLabel(followed)}>
-          {#if sources.length > 1}
-            <button
-              class="source"
-              data-testid="runespect-source"
-              aria-expanded={sourcesOpen}
-              title="Choose which page to follow"
-              onclick={() => (sourcesOpen = !sourcesOpen)}
-              >{sourceLabel(followed)} · {sources.length} pages ▾</button
-            >
-          {:else}
-            <span class="source" data-testid="runespect-source">{sourceLabel(followed)}</span>
-          {/if}
-        </span>
+      {#if collapsed}
+        <!-- Narrow: a dot, so Live and Connecting are still told apart without opening the menu. -->
+        <span
+          class="status-dot"
+          data-testid="runespect-status-dot"
+          data-level={status.level}
+          title="{status.label} — {status.detail}">{status.level === 'ok' ? '●' : '○'}</span
+        >
+      {:else}
+        <!-- Not a warning: a chip, so you can always tell Live from Names only or a capture without losing a row. -->
+        {@render statusChip()}
+        <!-- Which page, beside the tier rather than inside it, so each element says one thing. -->
+        {#if followed}
+          <span class="status-chip source-chip" title={sourceLabel(followed)}>
+            {@render sourceControl(followed, '▾', () => (sourcesOpen = !sourcesOpen))}
+          </span>
+        {/if}
       {/if}
       {#if sourcesOpen && sources.length > 1}
         <ul
@@ -441,6 +498,9 @@
       {/if}
     {/if}
     <SettingsMenu
+      glyph={collapsed ? '☰' : '⚙'}
+      label={collapsed ? 'Menu' : 'Settings'}
+      head={collapsed ? menuHead : undefined}
       footer={formatBuildInfo(buildInfo, PROTOCOL_VERSION)}
       items={[
         { label: 'Flash on update', checked: prefs.flash, onChange: (v) => (prefs.flash = v) },
@@ -722,6 +782,38 @@
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  /* In the full toolbar each field keeps room for its whole placeholder (its characters, plus padding,
+     border and what a search field keeps for itself); the page chip gives way. */
+  .search.full {
+    min-width: calc(25ch + 28px);
+  }
+  .search.exclude.full {
+    min-width: calc(18ch + 28px);
+  }
+  .status-dot {
+    align-self: center;
+    color: var(--rs-muted);
+    cursor: default;
+  }
+  .menu-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 12px;
+    white-space: nowrap;
+  }
+  .menu-row .source {
+    min-width: 0;
+  }
+  .menu-key {
+    flex: none;
+    width: 6ch;
+    color: var(--rs-muted);
+  }
+  .menu-sep {
+    margin: 4px 0;
+    border-top: 1px solid var(--rs-border-soft);
   }
   .pick.active {
     background: var(--rs-accent);

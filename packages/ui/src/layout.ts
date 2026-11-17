@@ -15,3 +15,13 @@ export function splitPercent(clientX: number, left: number, width: number): numb
   if (width <= 0) return SPLIT_MIN;
   return clampSplit(((clientX - left) / width) * 100);
 }
+
+// The toolbar width at which pick, filter, hide, the status and page chips and the gear all fit with
+// whole placeholders. Below it the toolbar keeps pick, filter and a status dot, and the rest moves
+// into one menu. Checked against real layout in e2e/panel-window.spec.ts.
+export const TOOLBAR_FULL_MIN = 600;
+
+// width 0 means not measured yet (before layout, or jsdom): keep the full toolbar.
+export function toolbarCollapsed(width: number): boolean {
+  return width > 0 && width < TOOLBAR_FULL_MIN;
+}
