@@ -115,8 +115,11 @@
     data-expand
     aria-expanded={expanded}
     onclick={toggle}
-    onkeydown={onToggleKey}>{expanded ? '▼' : '▶'} {formatValue(value)}</button
+    onkeydown={onToggleKey}
   >
+    {expanded ? '▼' : '▶'}
+    {formatValue(value)}
+  </button>
   {#if expanded}
     {#if entries.length}
       <ul class="rs-children">
@@ -134,9 +137,9 @@
         {/each}
         {#if hiddenCount > 0}
           <li>
-            <button class="rs-more" data-show-more onclick={() => (shown += ENTRY_LIMIT)}
-              >… {hiddenCount} more</button
-            >
+            <button class="rs-more" data-show-more onclick={() => (shown += ENTRY_LIMIT)}>
+              … {hiddenCount} more
+            </button>
           </li>
         {/if}
       </ul>
@@ -145,9 +148,9 @@
     {/if}
   {/if}
 {:else if longString}
-  <span class="rs-str" title={formatValue(value)}
-    >{truncateString(formatValue(value), STRING_LIMIT)}</span
-  >
+  <span class="rs-str" title={formatValue(value)}>
+    {truncateString(formatValue(value), STRING_LIMIT)}
+  </span>
 {:else if editable && typeof value === 'boolean'}
   <input
     type="checkbox"

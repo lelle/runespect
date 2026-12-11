@@ -82,12 +82,13 @@
     class:rs-flash={flashing}
     class:rs-flash-again={flashAgain}
     {...{ [valueAttr]: id, 'data-type': valueType(val) }}
-    ><ValueView
+  >
+    <ValueView
       value={val}
       {defaultExpanded}
       onInspect={(p, limit) => onInspect(node.id, sym, p, limit)}
-    /></span
-  >
+    />
+  </span>
 {/if}
 
 <style>

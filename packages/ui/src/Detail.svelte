@@ -82,16 +82,20 @@
           onclick={(e) => node?.loc && openSource(node.loc, openInEditor, onOpen, e)}
           target="_blank"
           rel="noreferrer"
-          title="Open in editor">&lt;/&gt;</a
+          title="Open in editor"
         >
+          &lt;/&gt;
+        </a>
       {/if}
       <button
         class="rs-detail-log"
         data-detail-log={node.name}
         title="Log to console"
         aria-label="Log to console"
-        onclick={() => onLog(node)}>⎙</button
+        onclick={() => onLog(node)}
       >
+        ⎙
+      </button>
     </header>
 
     {#each groups as group (group.kind)}
@@ -123,15 +127,19 @@
               data-detail-copy={`${node.name}.${sym}`}
               title="Copy value"
               aria-label="Copy value"
-              onclick={() => onCopy(val)}>⧉</button
+              onclick={() => onCopy(val)}
             >
+              ⧉
+            </button>
             <button
               class="rs-act"
               data-detail-global={`${node.name}.${sym}`}
               title="Store as window.$r"
               aria-label="Store as window.$r"
-              onclick={() => onStoreGlobal(node.id, sym, val)}>$r</button
+              onclick={() => onStoreGlobal(node.id, sym, val)}
             >
+              $r
+            </button>
           </div>
         {/each}
       </section>

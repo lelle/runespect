@@ -65,9 +65,9 @@
 >
   {#each items as item (item.label)}
     <li role="none">
-      <button role="menuitem" disabled={item.disabled} onclick={() => run(item)}
-        >{item.label}</button
-      >
+      <button role="menuitem" disabled={item.disabled} onclick={() => run(item)}>
+        {item.label}
+      </button>
     </li>
   {/each}
 </ul>
