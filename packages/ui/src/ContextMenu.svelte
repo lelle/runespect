@@ -2,11 +2,11 @@
 
 <script lang="ts">
   import type { MenuItem } from './contextMenu';
-  import { dismissOn } from './dismiss';
 
-  // A small node menu rendered at (x, y), opened by a right-click or the menu key. Self-closing:
-  // Escape or any click outside the menu calls onclose. It takes focus while open, moves it with the
-  // arrow keys, and gives it back to whatever had it. The host owns open/position/items.
+  // A small node menu rendered at (x, y), opened by a right-click or the menu key. A popover: the
+  // browser closes it on Escape or a click outside, and onclose follows. It takes focus while open,
+  // moves it with the arrow keys, and gives it back to whatever had it. The host owns
+  // open/position/items.
   let { x, y, items, onclose }: { x: number; y: number; items: MenuItem[]; onclose: () => void } =
     $props();
 
@@ -19,6 +19,7 @@
   $effect(() => {
     const root = menuEl.getRootNode() as Document | ShadowRoot;
     const opener = root.activeElement as HTMLElement | null;
+    menuEl.showPopover();
     enabledItems()[0]?.focus();
     return () => opener?.focus();
   });
@@ -26,6 +27,8 @@
     ...menuEl.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)'),
   ];
   function onMenuKey(e: KeyboardEvent): void {
+    // The browser's Escape closes it; it goes no further, to the tree's own Escape.
+    if (e.key === 'Escape') return void e.stopPropagation();
     const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
     if (!step) return;
     e.preventDefault();
@@ -40,14 +43,6 @@
     top = Math.max(0, Math.min(y, window.innerHeight - height));
   });
 
-  // Opened by a contextmenu event or the menu key, so no stray left-click closes it on open.
-  $effect(() =>
-    dismissOn(
-      () => menuEl,
-      () => onclose(),
-    ),
-  );
-
   function run(item: MenuItem): void {
     if (item.disabled) return;
     item.onClick();
@@ -60,8 +55,10 @@
   class="rs-menu"
   data-testid="runespect-context-menu"
   role="menu"
+  popover="auto"
   style="top:{top}px;left:{left}px"
   onkeydown={onMenuKey}
+  ontoggle={(e) => e.newState === 'closed' && onclose()}
 >
   {#each items as item (item.label)}
     <li role="none">
@@ -75,7 +72,7 @@
 <style>
   .rs-menu {
     position: fixed;
-    z-index: 2147483647;
+    inset: auto;
     min-width: 160px;
     margin: 0;
     padding: 4px 0;

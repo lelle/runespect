@@ -2,6 +2,7 @@ import { test, expect } from 'vitest';
 import { mount, flushSync } from 'svelte';
 import { ContextMenu, Tree, Detail } from '@runespect/ui/internal';
 import type { SerializedNode } from '@runespect/agent/protocol/internal';
+import { afterToggle } from './helpers/panel';
 
 const counter: SerializedNode = {
   id: 1,
@@ -67,19 +68,16 @@ test('clicking an item runs it and closes the menu', () => {
   expect(closed).toBe(true);
 });
 
-test('Escape closes the menu', () => {
+// Escape and a click outside are the browser's (e2e/playground.spec.ts); whatever closes the
+// popover, the host hears it.
+test('the menu opens as a popover, and when the browser closes it onclose follows', async () => {
   let closed = false;
-  open([{ label: 'X', onClick: () => {} }], () => (closed = true));
-  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-  flushSync();
-  expect(closed).toBe(true);
-});
+  const target = open([{ label: 'X', onClick: () => {} }], () => (closed = true));
+  const menu = target.querySelector('[data-testid="runespect-context-menu"]') as HTMLElement;
+  expect(menu.matches(':popover-open')).toBe(true);
 
-test('a click outside the menu closes it', () => {
-  let closed = false;
-  open([{ label: 'X', onClick: () => {} }], () => (closed = true));
-  document.body.click(); // outside the menu
-  flushSync();
+  menu.hidePopover();
+  await afterToggle();
   expect(closed).toBe(true);
 });
 

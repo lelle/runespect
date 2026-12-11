@@ -25,3 +25,12 @@ export const TOOLBAR_FULL_MIN = 600;
 export function toolbarCollapsed(width: number): boolean {
   return width > 0 && width < TOOLBAR_FULL_MIN;
 }
+
+// Where a popover opened from a button goes: fixed just under it, its right edge on the button's,
+// so it grows left into the panel rather than past the window's edge.
+export function placeUnder(
+  opener: { bottom: number; right: number },
+  viewportWidth: number,
+): { top: number; right: number } {
+  return { top: opener.bottom, right: viewportWidth - opener.right };
+}

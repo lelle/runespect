@@ -350,6 +350,153 @@ test('a narrow panel keeps pick, filter and a status dot, and moves the rest beh
   await expect(menu.locator('[data-setting="Theme"]')).toBeVisible();
 });
 
+// Two app tabs, so the page row becomes a button once both have said hello, and a panel of the
+// given width following the first.
+async function panelOverTwoTabs(
+  context: import('@playwright/test').BrowserContext,
+  name: string,
+  width: number,
+) {
+  const app = await context.newPage();
+  await app.goto(`/?case=${name}`);
+  const other = await context.newPage();
+  await other.goto(`/?case=${name}-other`);
+  const panel = await context.newPage();
+  await panel.setViewportSize({ width, height: 600 });
+  await panel.goto(`/__runespect/?source=/?case=${name}`);
+  await expect(panel.locator('[data-select="Counter"]').first()).toBeVisible();
+  return panel;
+}
+
+test('in a narrow panel, the page list opened from ☰ can be used with the keyboard', async ({
+  context,
+}) => {
+  const panel = await panelOverTwoTabs(context, 'narrow-keys', 400);
+
+  await panel.getByRole('button', { name: 'Menu' }).focus();
+  await panel.keyboard.press('Enter');
+  // Until the other tab's hello arrives there is one page, and the row is not a button yet.
+  const page = panel.locator(
+    '[data-testid="runespect-settings-menu"] button[data-testid="runespect-source"]',
+  );
+  await page.focus();
+  await panel.keyboard.press('Enter');
+
+  const picker = panel.locator('[data-testid="runespect-sources"]');
+  await expect(picker.locator('button.current')).toBeFocused();
+
+  // Other tests' pages are on this dev server too, and the list is in the order pages answered, so
+  // the other tab can be some Tabs away in either direction. Each Tab stays in the list.
+  const buttons = picker.locator('button');
+  const labels = await buttons.allTextContents();
+  const from = await buttons.evaluateAll((all) => all.indexOf(document.activeElement as never));
+  const to = labels.findIndex((label) => label.includes('narrow-keys-other'));
+  for (let i = 0; i < Math.abs(to - from); i++) {
+    await panel.keyboard.press(to > from ? 'Tab' : 'Shift+Tab');
+    await expect(picker.locator('button:focus')).toHaveCount(1);
+  }
+  await expect(buttons.nth(to)).toBeFocused();
+  await panel.keyboard.press('Enter');
+
+  await panel.getByRole('button', { name: 'Menu' }).click();
+  await expect(
+    panel.locator('[data-testid="runespect-settings-menu"] [data-testid="runespect-source"]'),
+  ).toContainText('narrow-keys-other');
+});
+
+test('in a narrow panel, Escape closes the page list, then the menu, giving focus back each time', async ({
+  context,
+}) => {
+  const panel = await panelOverTwoTabs(context, 'narrow-escape', 400);
+  const menuButton = panel.getByRole('button', { name: 'Menu' });
+  await menuButton.focus();
+  await panel.keyboard.press('Enter');
+  const menu = panel.locator('[data-testid="runespect-settings-menu"]');
+  const page = menu.locator('button[data-testid="runespect-source"]');
+  await page.focus();
+  await panel.keyboard.press('Enter');
+  const picker = panel.locator('[data-testid="runespect-sources"]');
+  await expect(picker.locator('button.current')).toBeFocused();
+
+  await panel.keyboard.press('Escape');
+  await expect(picker).toBeHidden();
+  await expect(menu).toBeVisible();
+  await expect(page).toBeFocused();
+
+  await panel.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(menuButton).toBeFocused();
+});
+
+test('at the full-toolbar width, Escape closes the page list and gives focus back to its chip', async ({
+  context,
+}) => {
+  const panel = await panelOverTwoTabs(context, 'wide-escape', 616);
+  const chip = panel.locator('button[data-testid="runespect-source"]');
+  await chip.click();
+  const picker = panel.locator('[data-testid="runespect-sources"]');
+  await expect(picker.locator('button.current')).toBeFocused();
+
+  await panel.keyboard.press('Escape');
+  await expect(picker).toBeHidden();
+  await expect(chip).toBeFocused();
+});
+
+test('Escape in an open menu closes it and leaves the search as it was', async ({ context }) => {
+  const app = await context.newPage();
+  await app.goto('/?case=escape-search');
+  const panel = await context.newPage();
+  await panel.goto('/__runespect/?source=/?case=escape-search');
+  await expect(panel.locator('[data-select="Counter"]').first()).toBeVisible();
+  const search = panel.locator('[data-testid="runespect-search"]');
+  await search.fill('Counter');
+
+  const gear = panel.getByTestId('runespect-settings');
+  await gear.click();
+  const menu = panel.locator('[data-testid="runespect-settings-menu"]');
+  await expect(menu).toBeVisible();
+  await panel.keyboard.press('Escape');
+
+  await expect(menu).toBeHidden();
+  await expect(search).toHaveValue('Counter');
+  await expect(gear).toBeFocused();
+});
+
+test('a click outside an open menu closes it', async ({ context }) => {
+  const app = await context.newPage();
+  await app.goto('/?case=click-outside');
+  const panel = await context.newPage();
+  await panel.goto('/__runespect/?source=/?case=click-outside');
+  await expect(panel.locator('[data-select="Counter"]').first()).toBeVisible();
+
+  await panel.getByTestId('runespect-settings').click();
+  const menu = panel.locator('[data-testid="runespect-settings-menu"]');
+  await expect(menu).toBeVisible();
+  await panel.locator('[data-testid="runespect-search"]').click();
+  await expect(menu).toBeHidden();
+});
+
+test('Escape closes the node menu, keeps the selection and gives focus back to the tree', async ({
+  context,
+}) => {
+  const app = await context.newPage();
+  await app.goto('/?case=node-menu-escape');
+  const panel = await context.newPage();
+  await panel.goto('/__runespect/?source=/?case=node-menu-escape');
+  await panel.locator('[data-select="Counter"]').first().click();
+  const tree = panel.getByRole('tree');
+  await tree.focus();
+  await panel.keyboard.press('Shift+F10');
+  const menu = panel.getByTestId('runespect-context-menu');
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('menuitem').first()).toBeFocused();
+
+  await panel.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(tree).toBeFocused();
+  await expect(panel.locator('.rs-selected')).toHaveCount(1);
+});
+
 test('at the full-toolbar width every toolbar field shows its whole placeholder', async ({
   context,
 }) => {

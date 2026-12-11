@@ -2,12 +2,11 @@
 
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { dismissOn } from './dismiss';
   import type { SettingItem } from './settings';
+  import { placeUnder } from './layout';
 
-  // A gear button that opens a dropdown of settings rows (boolean toggles + selects). Self-closing:
-  // Escape or a click outside the whole control (gear + dropdown) closes it. The host passes `items`
-  // and owns their state + persistence; this only presents and dismisses. Used in the panel toolbar
+  // A gear button that opens a dropdown of settings rows (boolean toggles + selects). The host passes
+  // `items` and owns their state + persistence; this only presents them. Used in the panel toolbar
   // and overlay header. `footer` holds inert lines (the panel's build identity), set apart from the
   // rows above so it never reads as another setting. A narrow panel shows it as ☰ (`glyph`, `label`)
   // with toolbar controls above the settings: `head` renders those rows and gets `close`.
@@ -25,86 +24,97 @@
     head?: Snippet<[close: () => void]>;
   } = $props();
 
+  // A popover: the browser closes it on Escape or a click outside, and gives focus back to the
+  // gear. Its rows render only while it is open: from beforetoggle, so they are there when it shows,
+  // until toggle, so focus is back on the gear before they go.
+  const id = $props.id();
   let open = $state(false);
-  let rootEl: HTMLElement;
-  // Fixed under the gear, so no scrolling or clipping ancestor (a short overlay) cuts it off.
+  let gearEl: HTMLButtonElement;
+  let popoverEl: HTMLElement;
+  // Fixed under the gear, in the top layer, so no scrolling or clipping ancestor cuts it off.
   let top = $state(0);
   let right = $state(0);
 
-  function toggle(): void {
-    const r = rootEl.getBoundingClientRect();
-    top = r.bottom;
-    right = document.documentElement.clientWidth - r.right;
-    open = !open;
+  function onBeforeToggle(e: ToggleEvent): void {
+    if (e.newState !== 'open') return;
+    ({ top, right } = placeUnder(
+      gearEl.getBoundingClientRect(),
+      document.documentElement.clientWidth,
+    ));
+    open = true;
   }
-
-  $effect(() => {
-    if (!open) return;
-    return dismissOn(
-      () => rootEl,
-      () => (open = false),
-    );
-  });
+  const close = (): void => popoverEl.hidePopover();
+  // The browser's Escape closes it; it goes no further, to the search or the page around the overlay.
+  function onKey(e: KeyboardEvent): void {
+    if (e.key === 'Escape' && open) e.stopPropagation();
+  }
 </script>
 
-<svelte:window onresize={() => (open = false)} />
+<svelte:window onresize={() => open && close()} />
 
-<div class="rs-settings" bind:this={rootEl}>
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="rs-settings" onkeydown={onKey}>
   <button
+    bind:this={gearEl}
     type="button"
     class="gear"
     data-testid="runespect-settings"
     aria-label={label}
     aria-expanded={open}
-    onclick={toggle}
+    popovertarget={id}
   >
     {glyph}
   </button>
-  {#if open}
-    <ul
-      class="rs-settings-menu"
-      data-testid="runespect-settings-menu"
-      aria-label={label}
-      style="top:{top}px;right:{right}px"
-    >
-      {@render head?.(() => (open = false))}
-      {#each items as item (item.label)}
-        <li>
-          {#if item.kind === 'select'}
-            <label>
-              {item.label}
-              <select
-                data-setting={item.label}
-                value={item.value}
-                onchange={(e) => item.onChange(e.currentTarget.value)}
-              >
-                {#each item.options as opt (opt)}
-                  <option value={opt}>{opt}</option>
-                {/each}
-              </select>
-            </label>
-          {:else}
-            <label>
-              <input
-                type="checkbox"
-                data-setting={item.label}
-                checked={item.checked}
-                onchange={(e) => item.onChange(e.currentTarget.checked)}
-              />
-              {item.label}
-            </label>
-          {/if}
-        </li>
-      {/each}
-      {#if footer.length}
-        <li class="rs-settings-footer" data-testid="runespect-build-info">
-          {#each footer as line (line)}
-            <div>{line}</div>
-          {/each}
-        </li>
-      {/if}
-    </ul>
-  {/if}
+  <div
+    bind:this={popoverEl}
+    {id}
+    class="rs-popover"
+    popover="auto"
+    style="top:{top}px;right:{right}px"
+    onbeforetoggle={onBeforeToggle}
+    ontoggle={(e) => (open = e.newState === 'open')}
+  >
+    {#if open}
+      <ul class="rs-settings-menu" data-testid="runespect-settings-menu" aria-label={label}>
+        {@render head?.(close)}
+        {#each items as item (item.label)}
+          <li>
+            {#if item.kind === 'select'}
+              <label>
+                {item.label}
+                <select
+                  data-setting={item.label}
+                  value={item.value}
+                  onchange={(e) => item.onChange(e.currentTarget.value)}
+                >
+                  {#each item.options as opt (opt)}
+                    <option value={opt}>{opt}</option>
+                  {/each}
+                </select>
+              </label>
+            {:else}
+              <label>
+                <input
+                  type="checkbox"
+                  data-setting={item.label}
+                  checked={item.checked}
+                  onchange={(e) => item.onChange(e.currentTarget.checked)}
+                />
+                {item.label}
+              </label>
+            {/if}
+          </li>
+        {/each}
+        {#if footer.length}
+          <li class="rs-settings-footer" data-testid="runespect-build-info">
+            {#each footer as line (line)}
+              <div>{line}</div>
+            {/each}
+          </li>
+        {/if}
+      </ul>
+    {/if}
+  </div>
 </div>
 
 <style>
@@ -128,11 +138,19 @@
     font: inherit;
     padding: 0 6px;
   }
-  .rs-settings-menu {
+  /* The browser's popover box, reset: it only places the menu. */
+  .rs-popover {
     position: fixed;
-    z-index: 2147483647;
-    min-width: 180px;
+    inset: auto;
     margin: 2px 0 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  .rs-settings-menu {
+    min-width: 180px;
+    margin: 0;
     padding: 4px 0;
     list-style: none;
     background: var(--rs-bg-elev);

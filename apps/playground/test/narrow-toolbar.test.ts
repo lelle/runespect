@@ -2,7 +2,7 @@ import { test, expect, beforeEach, afterEach, vi } from 'vitest';
 import { flushSync } from 'svelte';
 import { helloMessage, PROTOCOL_VERSION } from '@runespect/agent/protocol/internal';
 import type { Message } from '@runespect/agent/protocol/internal';
-import { mountPanel } from './helpers/panel';
+import { afterToggle, mountPanel } from './helpers/panel';
 
 // jsdom has no layout, so the panel's width comes from a ResizeObserver stand-in that reports
 // whatever width the test sets.
@@ -91,13 +91,40 @@ test('narrow: hide typed in the menu is the same filter as the wide toolbar fiel
   expect((q(wide.target, 'runespect-exclude') as HTMLInputElement).value).toBe('Footer');
 });
 
-test('narrow: with several pages, the page row in ☰ opens the page list', () => {
+test('narrow: with several pages, the page row in ☰ opens the page list inside the menu', () => {
   const { target, emit, click } = panelAt(400);
   emit(hello('a', '/cart'));
   emit(hello('b', '/admin'));
   click('[data-testid="runespect-settings"]');
   click('[data-testid="runespect-settings-menu"] [data-testid="runespect-source"]');
 
+  // The menu stays open under the list, so the page row is still there to go back to.
+  expect(menu(target)).toBeTruthy();
+  expect(menu(target).contains(q(target, 'runespect-sources'))).toBe(true);
+});
+
+test('narrow: picking a page from the list in ☰ closes the list and the menu', async () => {
+  const { target, emit, click } = panelAt(400);
+  emit(hello('a', '/cart'));
+  emit(hello('b', '/admin'));
+  click('[data-testid="runespect-settings"]');
+  click('[data-testid="runespect-settings-menu"] [data-testid="runespect-source"]');
+  click('[data-testid="runespect-sources"] [data-source="b"]');
+  await afterToggle();
+
   expect(menu(target)).toBeNull();
-  expect(q(target, 'runespect-sources')).toBeTruthy();
+  expect(q(target, 'runespect-sources')).toBeNull();
+});
+
+test('narrow: the page list opened from ☰ takes focus on the page followed', async () => {
+  const { target, emit, click } = panelAt(400);
+  emit(hello('a', '/cart'));
+  emit(hello('b', '/admin'));
+  click('[data-testid="runespect-settings"]');
+  click('[data-testid="runespect-settings-menu"] [data-testid="runespect-source"]');
+  await afterToggle();
+
+  const current = q(target, 'runespect-sources').querySelector('button.current');
+  expect(current).toBeTruthy();
+  expect(document.activeElement).toBe(current);
 });

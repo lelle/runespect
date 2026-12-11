@@ -9,3 +9,15 @@ if (typeof window !== 'undefined') {
     );
   }) as typeof window.postMessage;
 }
+
+// jsdom has no Popover API; the panel's menus are popovers. Loaded only where it is missing.
+// jsdom's own stylesheet hides every [popover] that does not match :popover-open, which none can
+// without the API, so an open one (the polyfill's class) is shown here, or nothing in it takes focus.
+if (typeof HTMLElement !== 'undefined' && !Object.hasOwn(HTMLElement.prototype, 'popover')) {
+  await import('@oddbird/popover-polyfill');
+  const shown = document.createElement('style');
+  shown.textContent = '[popover].\\:popover-open { display: block; }';
+  document.head.append(shown);
+}
+
+export {};

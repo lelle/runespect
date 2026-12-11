@@ -6,6 +6,7 @@ import {
   SPLIT_MAX,
   toolbarCollapsed,
   TOOLBAR_FULL_MIN,
+  placeUnder,
 } from '@runespect/ui/internal';
 
 test('splitPercent: pane width % from the pointer position within the container', () => {
@@ -29,4 +30,9 @@ test('toolbarCollapsed: below the full-toolbar width the toolbar collapses into 
   expect(toolbarCollapsed(TOOLBAR_FULL_MIN - 1)).toBe(true);
   expect(toolbarCollapsed(TOOLBAR_FULL_MIN)).toBe(false);
   expect(toolbarCollapsed(0)).toBe(false); // unmeasured (jsdom, before layout): keep the full bar
+});
+
+test('placeUnder: a popover sits under its button, right edges lined up', () => {
+  // A button from x 300 to 380, y 10 to 30, in a 500 px wide window.
+  expect(placeUnder({ bottom: 30, right: 380 }, 500)).toEqual({ top: 30, right: 120 });
 });
