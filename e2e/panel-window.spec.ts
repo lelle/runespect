@@ -350,6 +350,49 @@ test('a narrow panel keeps pick, filter and a status dot, and moves the rest beh
   await expect(menu.locator('[data-setting="Theme"]')).toBeVisible();
 });
 
+test('in a narrow panel, the page list opened from ☰ can be used with the keyboard', async ({
+  context,
+}) => {
+  const app = await context.newPage();
+  await app.goto('/?case=narrow-keys');
+  const other = await context.newPage();
+  await other.goto('/?case=narrow-keys-other');
+  const panel = await context.newPage();
+  await panel.setViewportSize({ width: 400, height: 600 });
+  await panel.goto('/__runespect/?source=/?case=narrow-keys');
+  await expect(panel.locator('[data-select="Counter"]').first()).toBeVisible();
+
+  await panel.getByRole('button', { name: 'Menu' }).focus();
+  await panel.keyboard.press('Enter');
+  // Until the other tab's hello arrives there is one page, and the row is not a button yet.
+  const page = panel.locator(
+    '[data-testid="runespect-settings-menu"] button[data-testid="runespect-source"]',
+  );
+  await page.focus();
+  await panel.keyboard.press('Enter');
+
+  const picker = panel.locator('[data-testid="runespect-sources"]');
+  await expect(picker.locator('button.current')).toBeFocused();
+
+  // Other tests' pages are on this dev server too, and the list is in the order pages answered, so
+  // the other tab can be some Tabs away in either direction. Each Tab stays in the list.
+  const buttons = picker.locator('button');
+  const labels = await buttons.allTextContents();
+  const from = await buttons.evaluateAll((all) => all.indexOf(document.activeElement as never));
+  const to = labels.findIndex((label) => label.includes('narrow-keys-other'));
+  for (let i = 0; i < Math.abs(to - from); i++) {
+    await panel.keyboard.press(to > from ? 'Tab' : 'Shift+Tab');
+    await expect(picker.locator('button:focus')).toHaveCount(1);
+  }
+  await expect(buttons.nth(to)).toBeFocused();
+  await panel.keyboard.press('Enter');
+
+  await panel.getByRole('button', { name: 'Menu' }).click();
+  await expect(
+    panel.locator('[data-testid="runespect-settings-menu"] [data-testid="runespect-source"]'),
+  ).toContainText('narrow-keys-other');
+});
+
 test('at the full-toolbar width every toolbar field shows its whole placeholder', async ({
   context,
 }) => {

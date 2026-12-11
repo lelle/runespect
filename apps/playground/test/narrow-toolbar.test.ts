@@ -101,3 +101,15 @@ test('narrow: with several pages, the page row in ☰ opens the page list', () =
   expect(menu(target)).toBeNull();
   expect(q(target, 'runespect-sources')).toBeTruthy();
 });
+
+test('narrow: the page list opened from ☰ takes focus on the page followed', () => {
+  const { target, emit, click } = panelAt(400);
+  emit(hello('a', '/cart'));
+  emit(hello('b', '/admin'));
+  click('[data-testid="runespect-settings"]');
+  click('[data-testid="runespect-settings-menu"] [data-testid="runespect-source"]');
+
+  const current = q(target, 'runespect-sources').querySelector('button.current');
+  expect(current).toBeTruthy();
+  expect(document.activeElement).toBe(current);
+});

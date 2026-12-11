@@ -154,6 +154,12 @@
       () => (sourcesOpen = false),
     );
   });
+  // Focus goes to the page followed when the list opens: opened from ☰, the button that opened it is
+  // gone with the menu, and focus would fall back to the body.
+  $effect(() => {
+    if (!sourcesOpen || !sourcesEl) return;
+    sourcesEl.querySelector<HTMLButtonElement>('button.current')?.focus();
+  });
 
   // What the panel does with what it hears, and with the timers that follow, is session.ts; the view
   // gives it the transport, a timer and the places it shows things.
