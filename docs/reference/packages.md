@@ -18,7 +18,8 @@ under `@runespect/agent/protocol`, the wire format under `@runespect/agent/proto
 - Svelte 5.20.5 or newer
 - Vite 6, 7 or 8, with `@sveltejs/vite-plugin-svelte` or SvelteKit
 - Node 20.19+ on the 20 line, or 22.12 and newer
-- Chrome 111 or newer for the extension
+- A browser with the Popover API for the panel, in the extension, the panel window and the overlay:
+  Chrome or Edge 114, Firefox 125, Safari 17 or newer
 
 CI tests the lowest Svelte with Vite 6 and 7, and the newest with Vite 8. Before Svelte 5.57.0, a
 `$derived` that threw once (for example `user!.name` behind an `{#if user}`) can keep showing its

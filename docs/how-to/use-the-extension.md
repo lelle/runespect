@@ -1,7 +1,7 @@
 # Use the browser extension
 
 The extension shows the same panel as a **runespect** tab in Chrome DevTools, fed through the
-extension instead of the dev server. It needs Chrome 111 or newer, or another Chromium-based
+extension instead of the dev server. It needs Chrome 114 or newer, or another Chromium-based
 browser.
 
 ## Install it
