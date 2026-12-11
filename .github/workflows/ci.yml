@@ -125,7 +125,7 @@ jobs:
         run: |
           pnpm exec playwright install chromium
           pnpm --filter @runespect/extension build
-          pnpm --filter playground dev --port 5187 --strictPort &
+          pnpm --filter playground dev --port 5187 --strictPort --bypass-lock &
           for i in $(seq 1 120); do curl -sf http://localhost:5187/ > /dev/null && break; sleep 0.5; done
           xvfb-run -a pnpm test:extension
       # The packages as a user installs them: packed, outside the workspace, in a fresh Vite app.

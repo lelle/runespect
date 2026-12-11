@@ -16,7 +16,7 @@ let runtime: Record<string, unknown>;
 // component() drops a compiled component's imports, so the side-effect-only ones it would have
 // loaded (newer Svelte sets up its DOM operations that way) are loaded here instead.
 beforeAll(async () => {
-  const { js } = compile('', { generate: 'client', dev: true });
+  const { js } = compile('', { generate: 'client', dev: true, runes: true });
   for (const [, specifier] of js.code.matchAll(/^import '([^']+)';$/gm)) {
     await import(/* @vite-ignore */ specifier);
   }
