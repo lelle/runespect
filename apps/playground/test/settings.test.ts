@@ -77,13 +77,3 @@ test('settings menu: "Expand values" toggle persists across remounts', () => {
     (target2.querySelector('[data-setting="Expand values"]') as HTMLInputElement).checked,
   ).toBe(true);
 });
-
-test('settings menu: clicking outside closes it', () => {
-  const target = mountPanel();
-  gear(target).click();
-  flushSync();
-  expect(target.querySelector('[data-testid="runespect-settings-menu"]')).toBeTruthy();
-  document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-  flushSync();
-  expect(target.querySelector('[data-testid="runespect-settings-menu"]')).toBeNull();
-});

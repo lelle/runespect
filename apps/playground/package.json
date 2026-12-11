@@ -14,6 +14,7 @@
     "@runespect/vite-plugin": "workspace:*"
   },
   "devDependencies": {
+    "@oddbird/popover-polyfill": "0.7.3",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@testing-library/svelte": "5.4.2",
     "jsdom": "31.0.1",

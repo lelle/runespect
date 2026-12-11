@@ -140,25 +140,6 @@ test('the context menu stays inside the window near its right and bottom edges',
   measure.mockRestore();
 });
 
-// Escape closes the menu and stops there, so the selection stays.
-test('Escape in the tree closes the context menu and keeps the selection', () => {
-  const p = panel();
-  p.emit({ ...treeMessage([node(1, 'Counter')]) });
-  p.click('[data-select="Counter"]');
-  const tree = p.target.querySelector('[role="tree"]') as HTMLElement;
-  tree.focus();
-  p.target
-    .querySelector('[data-select="Counter"]')!
-    .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 5, clientY: 5 }));
-  flushSync();
-  expect(p.target.querySelector('[data-testid="runespect-context-menu"]')).not.toBeNull();
-
-  tree.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  flushSync();
-  expect(p.target.querySelector('[data-testid="runespect-context-menu"]')).toBeNull();
-  expect(p.target.querySelector('.rs-selected')).not.toBeNull();
-});
-
 // What a screen reader announces for each control.
 const accessibleName = (el: Element): string =>
   el.getAttribute('aria-label') ??
@@ -201,8 +182,9 @@ test('menus are menus only when they hold menu items, and each tab names its pan
   }
 });
 
-// The node menu opens from the keyboard too, not only with a right-click, and takes focus.
-test('the node menu opens from the keyboard, takes focus, and gives it back', () => {
+// The node menu opens from the keyboard too, not only with a right-click, and takes focus. Escape
+// giving it back is the browser's, in e2e/playground.spec.ts.
+test('the node menu opens from the keyboard and takes focus', () => {
   const p = panel();
   p.emit({ ...treeMessage([node(1, 'Counter')]) });
   p.click('[data-select="Counter"]');
@@ -221,9 +203,4 @@ test('the node menu opens from the keyboard, takes focus, and gives it back', ()
   flushSync();
   expect(document.activeElement).not.toBe(items[0]);
   expect(items).toContain(document.activeElement);
-
-  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  flushSync();
-  expect(p.target.querySelector('[role="menuitem"]')).toBeNull();
-  expect(document.activeElement).toBe(tree);
 });

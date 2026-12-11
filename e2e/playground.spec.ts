@@ -66,6 +66,15 @@ test('right-click context menu on a node logs to console', async ({ page }) => {
   await expect(menu).toBeHidden(); // closes after the action
 });
 
+test('a click outside the node menu closes it', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-component="Counter"] > .name').first().click({ button: 'right' });
+  const menu = page.getByTestId('runespect-context-menu');
+  await expect(menu).toBeVisible();
+  await page.getByTestId('runespect-search').click();
+  await expect(menu).toBeHidden();
+});
+
 test('overlay: clicking a node chevron collapses its subtree', async ({ page }) => {
   await page.goto('/');
   // StatelessHost ▸ Static, Bare

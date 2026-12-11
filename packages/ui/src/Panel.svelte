@@ -23,8 +23,7 @@
 
   import { loadSetting, saveSetting } from './persisted';
   import { isTypingTarget } from './shortcuts';
-  import { clampSplit, toolbarCollapsed } from './layout';
-  import { dismissOn } from './dismiss';
+  import { clampSplit, placeUnder, toolbarCollapsed } from './layout';
   import { untrack } from 'svelte';
   import { themeStyle, THEMES, type ThemeSetting } from './theme';
   import { Theme } from './theme.svelte';
@@ -145,15 +144,37 @@
     const id = setInterval(() => (now = Date.now()), 1000);
     return () => clearInterval(id);
   });
-  // Escape or a click outside closes it, as <ContextMenu> and <SettingsMenu> do.
-  let sourcesEl = $state<HTMLElement>();
-  $effect(() => {
-    if (!sourcesOpen) return;
-    return dismissOn(
-      () => sourcesEl,
-      () => (sourcesOpen = false),
-    );
-  });
+  // A popover: the browser closes it on Escape or a click outside. It sits under the button that
+  // opened it, the page chip or the page row in ☰, and renders its rows only while open, as
+  // <SettingsMenu> does.
+  const sourcesId = $props.id();
+  let sourcesPopover = $state<HTMLElement>();
+  let sourcesOpener: HTMLElement | null = null;
+  let sourcesTop = $state(0);
+  let sourcesRight = $state(0);
+  function placeSources(e: MouseEvent): void {
+    sourcesOpener = e.currentTarget as HTMLElement;
+    ({ top: sourcesTop, right: sourcesRight } = placeUnder(
+      sourcesOpener.getBoundingClientRect(),
+      document.documentElement.clientWidth,
+    ));
+  }
+  // Once the list shows, focus goes to the page followed, so the keyboard goes on through the pages.
+  // When it closes, focus goes back to its button: the browser does that only for the outermost
+  // popover, and inside ☰ the list is the inner one.
+  function onSourcesToggle(e: ToggleEvent): void {
+    sourcesOpen = e.newState === 'open';
+    if (sourcesOpen) {
+      sourcesPopover?.querySelector<HTMLButtonElement>('button.current')?.focus();
+      return;
+    }
+    if (!sourcesOpener?.isConnected) return;
+    const root = sourcesOpener.getRootNode() as Document | ShadowRoot;
+    const active = root.activeElement;
+    if (!active || active === document.body || sourcesPopover?.contains(active)) {
+      sourcesOpener.focus();
+    }
+  }
 
   // What the panel does with what it hears, and with the timers that follow, is session.ts; the view
   // gives it the transport, a timer and the places it shows things.
@@ -188,9 +209,9 @@
     historyTruncated = false;
   }
 
-  function pickSource(id: string): void {
-    sourcesOpen = false;
+  function pickSource(id: string, close: () => void): void {
     session.pick(id);
+    close();
   }
 
   // ── which tier is feeding us ──
@@ -375,19 +396,61 @@
   </span>
 {/snippet}
 
-{#snippet sourceControl(page: Source, arrow: string, onclick: () => void)}
+{#snippet sourceControl(page: Source, arrow: string)}
   {#if sources.length > 1}
     <button
       class="source"
       data-testid="runespect-source"
       aria-expanded={sourcesOpen}
       title="Choose which page to follow"
-      {onclick}
+      popovertarget={sourcesId}
+      onclick={placeSources}
     >
       {sourceLabel(page)} · {sources.length} pages {arrow}
     </button>
   {:else}
     <span class="source" data-testid="runespect-source">{sourceLabel(page)}</span>
+  {/if}
+{/snippet}
+
+<!-- After the button that opens it: the page chip, or the page row inside ☰, so in ☰ it is a
+     popover within the menu's and closes before it. -->
+{#snippet sourcesList(close: () => void)}
+  {#if sources.length > 1}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div
+      bind:this={sourcesPopover}
+      id={sourcesId}
+      class="sources-popover"
+      popover="auto"
+      style="top:{sourcesTop}px;right:{sourcesRight}px"
+      onbeforetoggle={(e) => e.newState === 'open' && (sourcesOpen = true)}
+      ontoggle={onSourcesToggle}
+      onkeydown={(e) => e.key === 'Escape' && e.stopPropagation()}
+    >
+      {#if sourcesOpen}
+        <ul class="sources" data-testid="runespect-sources" aria-label="Pages to follow">
+          {#each sources as source (source.id)}
+            <li>
+              <button
+                data-source={source.id}
+                class:current={source.id === followedId}
+                onclick={() => pickSource(source.id, close)}
+              >
+                <span class="mark">{source.id === followedId ? '●' : '○'}</span>
+                <span class="label">{sourceLabel(source)}</span>
+                <!-- A page that said bye is listed only while it is followed: it may be reloading. -->
+                <span class="seen">
+                  {source.life.state === 'left' ? 'reloading…' : lastSeenLabel(source, now)}
+                </span>
+                <!-- Two tabs on one route share a url: the details tell them apart. -->
+                <span class="details">{sourceDetails(source)}</span>
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </div>
   {/if}
 {/snippet}
 
@@ -398,10 +461,8 @@
     {#if followed}
       <li class="menu-row">
         <span class="menu-key">Page</span>
-        {@render sourceControl(followed, '▸', () => {
-          close();
-          sourcesOpen = true;
-        })}
+        {@render sourceControl(followed, '▸')}
+        {@render sourcesList(close)}
       </li>
     {/if}
   {/if}
@@ -473,36 +534,10 @@
         <!-- Which page, beside the tier rather than inside it, so each element says one thing. -->
         {#if followed}
           <span class="status-chip source-chip" title={sourceLabel(followed)}>
-            {@render sourceControl(followed, '▾', () => (sourcesOpen = !sourcesOpen))}
+            {@render sourceControl(followed, '▾')}
           </span>
+          {@render sourcesList(() => sourcesPopover?.hidePopover())}
         {/if}
-      {/if}
-      {#if sourcesOpen && sources.length > 1}
-        <ul
-          class="sources"
-          data-testid="runespect-sources"
-          aria-label="Pages to follow"
-          bind:this={sourcesEl}
-        >
-          {#each sources as source (source.id)}
-            <li>
-              <button
-                data-source={source.id}
-                class:current={source.id === followedId}
-                onclick={() => pickSource(source.id)}
-              >
-                <span class="mark">{source.id === followedId ? '●' : '○'}</span>
-                <span class="label">{sourceLabel(source)}</span>
-                <!-- A page that said bye is listed only while it is followed: it may be reloading. -->
-                <span class="seen">
-                  {source.life.state === 'left' ? 'reloading…' : lastSeenLabel(source, now)}
-                </span>
-                <!-- Two tabs on one route share a url: the details tell them apart. -->
-                <span class="details">{sourceDetails(source)}</span>
-              </button>
-            </li>
-          {/each}
-        </ul>
       {/if}
     {/if}
     <SettingsMenu
@@ -680,18 +715,26 @@
   .status-bar a {
     color: inherit;
   }
+  /* The browser's popover box, reset: it only places the list. */
+  .sources-popover {
+    position: fixed;
+    inset: auto;
+    margin: 4px 0 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
   .sources {
-    position: absolute;
-    right: 8px;
     /* A long route or title ends in an ellipsis rather than pushing the list past the panel. */
-    max-width: calc(100% - 16px);
-    margin-top: 4px;
+    max-width: calc(100vw - 16px);
+    box-sizing: border-box;
+    margin: 0;
     list-style: none;
     padding: 4px;
     background: var(--rs-bg-elev);
     border: 1px solid var(--rs-border);
     border-radius: 3px;
-    z-index: 10;
   }
   .sources button {
     display: grid;

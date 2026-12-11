@@ -54,3 +54,9 @@ export const node = (
   writable: [],
   ...extra,
 });
+
+/** A popover's `toggle` event comes a task after it opens or closes; the menus act on it. */
+export async function afterToggle(): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  flushSync();
+}

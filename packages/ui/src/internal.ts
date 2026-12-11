@@ -40,9 +40,9 @@ export {
   SPLIT_MAX,
   toolbarCollapsed,
   TOOLBAR_FULL_MIN,
+  placeUnder,
 } from './layout';
 export { loadSetting, saveSetting } from './persisted';
-export { dismissOn } from './dismiss';
 export { isTypingTarget } from './shortcuts';
 export { resolveTheme, themeStyle, THEMES } from './theme';
 export { formatBuildInfo } from './build';
