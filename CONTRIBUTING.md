@@ -27,14 +27,14 @@ can mount a real instrumented component and follow a value from the page to the 
 You need Node 24 and pnpm 12 (`corepack enable` picks the version from `package.json`). Then
 `pnpm install`.
 
-| Command               | What it runs                                                                | Needs first                                                                                         | In CI                        |
-| --------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------- |
-| `pnpm verify`         | type-check, lint, format check, every unit test and the script tests        |                                                                                                     | yes                          |
-| `pnpm test:coverage`  | `verify`'s tests in one run, with a coverage report in `coverage/`          |                                                                                                     | yes; the numbers do not gate |
-| `pnpm e2e`            | the Playwright suite against the playground, in a real browser              | `pnpm --filter @runespect/vite-plugin build`; Google Chrome installed                               | yes                          |
-| `pnpm test:hmr`       | the tree stays whole and live across hot updates                            |                                                                                                     | yes                          |
-| `pnpm test:extension` | the real unpacked extension in Chromium, up to the `agent` and `relay` hops | `pnpm --filter @runespect/extension build`; `pnpm --filter playground dev --port 5187 --strictPort` | yes                          |
-| `pnpm test:pack`      | the packed packages installed in a fresh Vite app and SvelteKit app         |                                                                                                     | yes                          |
+| Command               | What it runs                                                                | Needs first                                                                                                       | In CI                        |
+| --------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `pnpm verify`         | type-check, lint, format check, every unit test and the script tests        |                                                                                                                   | yes                          |
+| `pnpm test:coverage`  | `verify`'s tests in one run, with a coverage report in `coverage/`          |                                                                                                                   | yes; the numbers do not gate |
+| `pnpm e2e`            | the Playwright suite against the playground, in a real browser              | `pnpm --filter @runespect/vite-plugin build`; Google Chrome installed                                             | yes                          |
+| `pnpm test:hmr`       | the tree stays whole and live across hot updates                            |                                                                                                                   | yes                          |
+| `pnpm test:extension` | the real unpacked extension in Chromium, up to the `agent` and `relay` hops | `pnpm --filter @runespect/extension build`; `pnpm --filter playground dev --port 5187 --strictPort --bypass-lock` | yes                          |
+| `pnpm test:pack`      | the packed packages installed in a fresh Vite app and SvelteKit app         |                                                                                                                   | yes                          |
 
 The coverage report counts the unit and component tests only. The Playwright suite drives much of
 the overlay and the panel in a real browser (picking, hovering, search, scrolling) and is not

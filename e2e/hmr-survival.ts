@@ -58,9 +58,12 @@ const fail = (msg: string): void => {
 };
 
 try {
-  server = startServer(['--filter', 'playground', 'dev', '--port', String(PORT), '--strictPort'], {
-    cwd: root,
-  });
+  server = startServer(
+    ['--filter', 'playground', 'dev', '--port', String(PORT), '--strictPort', '--bypass-lock'],
+    {
+      cwd: root,
+    },
+  );
   await waitForUrl(`http://localhost:${PORT}/`);
 
   browser = await chromium.launch({ channel: 'chrome' });
