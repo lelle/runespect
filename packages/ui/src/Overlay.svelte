@@ -214,8 +214,10 @@
           class:active={picking}
           data-testid="runespect-pick"
           aria-pressed={picking}
-          onclick={() => (picking ? stopPicking() : (picking = true))}>⌖ pick</button
+          onclick={() => (picking ? stopPicking() : (picking = true))}
         >
+          ⌖ pick
+        </button>
         <SettingsMenu
           items={[
             { label: 'Flash on update', checked: prefs.flash, onChange: (v) => (prefs.flash = v) },
@@ -249,8 +251,10 @@
           class="close"
           aria-label="Close runespect"
           title="Close"
-          onclick={() => (open = false)}>×</button
+          onclick={() => (open = false)}
         >
+          ×
+        </button>
       </span>
     </header>
     <div class="search-row">
@@ -334,8 +338,9 @@
     data-testid="runespect-highlight"
     style="top:{hoverRect.top}px;left:{hoverRect.left}px;width:{hoverRect.width}px;height:{hoverRect.height}px;"
   >
-    {#if hoverName}<span class="rs-pick-label" class:inside={hoverRect.top < 16}>{hoverName}</span
-      >{/if}
+    {#if hoverName}<span class="rs-pick-label" class:inside={hoverRect.top < 16}>
+        {hoverName}
+      </span>{/if}
   </div>
 {/if}
 

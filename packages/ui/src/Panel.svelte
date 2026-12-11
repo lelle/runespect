@@ -369,8 +369,10 @@
     class="status-chip"
     data-testid="runespect-status"
     data-level={status.level}
-    title={status.detail}>{status.label}</span
+    title={status.detail}
   >
+    {status.label}
+  </span>
 {/snippet}
 
 {#snippet sourceControl(page: Source, arrow: string, onclick: () => void)}
@@ -380,8 +382,10 @@
       data-testid="runespect-source"
       aria-expanded={sourcesOpen}
       title="Choose which page to follow"
-      {onclick}>{sourceLabel(page)} · {sources.length} pages {arrow}</button
+      {onclick}
     >
+      {sourceLabel(page)} · {sources.length} pages {arrow}
+    </button>
   {:else}
     <span class="source" data-testid="runespect-source">{sourceLabel(page)}</span>
   {/if}
@@ -418,9 +422,9 @@
       <span class="status-label">⚠ {status.label}</span>
       <span class="status-detail">{status.detail}</span>
       {#if status.docsUrl}
-        <a href={status.docsUrl} target="_blank" rel="noreferrer"
-          >{status.docsLabel ?? 'How to get live state'} ↗</a
-        >
+        <a href={status.docsUrl} target="_blank" rel="noreferrer">
+          {status.docsLabel ?? 'How to get live state'} ↗
+        </a>
       {/if}
     </div>
   {/if}
@@ -430,8 +434,10 @@
       class:active={picking}
       data-testid="runespect-pick"
       aria-pressed={picking}
-      onclick={togglePick}>⌖ pick</button
+      onclick={togglePick}
     >
+      ⌖ pick
+    </button>
     <input
       bind:this={searchEl}
       class="search"
@@ -457,8 +463,10 @@
           class="status-dot"
           data-testid="runespect-status-dot"
           data-level={status.level}
-          title="{status.label} — {status.detail}">{status.level === 'ok' ? '●' : '○'}</span
+          title="{status.label} — {status.detail}"
         >
+          {status.level === 'ok' ? '●' : '○'}
+        </span>
       {:else}
         <!-- Not a warning: a chip, so you can always tell Live from Names only or a capture without losing a row. -->
         {@render statusChip()}
@@ -486,9 +494,9 @@
                 <span class="mark">{source.id === followedId ? '●' : '○'}</span>
                 <span class="label">{sourceLabel(source)}</span>
                 <!-- A page that said bye is listed only while it is followed: it may be reloading. -->
-                <span class="seen"
-                  >{source.life.state === 'left' ? 'reloading…' : lastSeenLabel(source, now)}</span
-                >
+                <span class="seen">
+                  {source.life.state === 'left' ? 'reloading…' : lastSeenLabel(source, now)}
+                </span>
                 <!-- Two tabs on one route share a url: the details tell them apart. -->
                 <span class="details">{sourceDetails(source)}</span>
               </button>
@@ -533,8 +541,10 @@
       aria-controls="runespect-tabpanel"
       aria-selected={tab === 'tree'}
       class:active={tab === 'tree'}
-      onclick={() => (tab = 'tree')}>Tree</button
+      onclick={() => (tab = 'tree')}
     >
+      Tree
+    </button>
     <button
       role="tab"
       id="runespect-tab-history"
@@ -543,8 +553,9 @@
       aria-selected={tab === 'history'}
       class:active={tab === 'history'}
       onclick={() => (tab = 'history')}
-      >History{commits.length ? ` (${commits.length})` : ''}</button
     >
+      History{commits.length ? ` (${commits.length})` : ''}
+    </button>
   </div>
   <div
     class="tabpanel"

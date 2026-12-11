@@ -52,17 +52,18 @@
       only selected
     </label>
     {#if pending > 0}
-      <button class="pending" data-testid="runespect-history-resume" onclick={resume}
-        >⏸ {pending} new — show</button
-      >
+      <button class="pending" data-testid="runespect-history-resume" onclick={resume}>
+        ⏸ {pending} new — show
+      </button>
     {/if}
     {#if truncated}
       <span
         class="truncated"
         data-testid="runespect-history-truncated"
         title="The oldest commits were dropped to stay within the memory budget"
-        >older history dropped</span
       >
+        older history dropped
+      </span>
     {/if}
   </div>
 
@@ -84,9 +85,9 @@
           >
             <span class="seq">#{commit.seq}</span>
             <span class="time">{formatCommitTime(commit.t)}</span>
-            <span class="count"
-              >{commit.changes.length} change{commit.changes.length === 1 ? '' : 's'}</span
-            >
+            <span class="count">
+              {commit.changes.length} change{commit.changes.length === 1 ? '' : 's'}
+            </span>
             <span class="what">{summary(commit)}</span>
           </button>
         </li>

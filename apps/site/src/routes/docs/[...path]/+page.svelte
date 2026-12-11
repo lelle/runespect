@@ -67,8 +67,10 @@
     <a
       href={relativeHref(here, target.path)}
       aria-current={target.file === data.page.file ? 'page' : undefined}
-      onclick={() => narrow() && (menu.open = false)}>{target.name}</a
+      onclick={() => narrow() && (menu.open = false)}
     >
+      {target.name}
+    </a>
     {#if target.file === data.page.file && data.doc.headings.length}
       <ul class="sections">
         {#each data.doc.headings as heading, i (heading.id)}
@@ -100,17 +102,22 @@
     {@html data.doc.html}
     <nav class="pager" aria-label="Previous and next">
       {#if data.pager.prev}
-        <a class="prev" href={relativeHref(here, data.pager.prev.path)}
-          ><span class="dir">← Previous</span><span class="group">{data.pager.prev.group}</span
-          ><span class="name">{data.pager.prev.name}</span></a
-        >
+        <a class="prev" href={relativeHref(here, data.pager.prev.path)}>
+          <span class="dir">← Previous</span><span class="group">{data.pager.prev.group}</span><span
+            class="name"
+          >
+            {data.pager.prev.name}
+          </span>
+        </a>
       {/if}
       {#if data.pager.next}
-        <a class="next" href={relativeHref(here, data.pager.next.path)}
-          ><span class="dir">Next →</span><span class="group">{data.pager.next.group}</span><span
-            class="name">{data.pager.next.name}</span
-          ></a
-        >
+        <a class="next" href={relativeHref(here, data.pager.next.path)}>
+          <span class="dir">Next →</span><span class="group">{data.pager.next.group}</span><span
+            class="name"
+          >
+            {data.pager.next.name}
+          </span>
+        </a>
       {/if}
     </nav>
   </main>

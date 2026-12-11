@@ -56,8 +56,10 @@
     data-testid="runespect-settings"
     aria-label={label}
     aria-expanded={open}
-    onclick={toggle}>{glyph}</button
+    onclick={toggle}
   >
+    {glyph}
+  </button>
   {#if open}
     <ul
       class="rs-settings-menu"

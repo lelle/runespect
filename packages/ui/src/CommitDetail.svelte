@@ -35,8 +35,10 @@
             class="node"
             data-change={changeKey(change)}
             title="Select this component in the tree"
-            onclick={() => onSelect(change.id)}>{changeLabel(change)}</button
+            onclick={() => onSelect(change.id)}
           >
+            {changeLabel(change)}
+          </button>
           {#if change.op === 'update'}
             <div class="side">
               <span class="tag">before</span>

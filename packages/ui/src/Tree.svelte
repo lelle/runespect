@@ -233,8 +233,9 @@
         title={view.isExpanded(node.id) ? 'Collapse' : 'Expand'}
         aria-label={view.isExpanded(node.id) ? 'Collapse' : 'Expand'}
         onclick={() => setCollapsed(node.id, view.isExpanded(node.id))}
-        >{view.isExpanded(node.id) ? '▾' : '▸'}</button
       >
+        {view.isExpanded(node.id) ? '▾' : '▸'}
+      </button>
     {:else}
       <span class="twirl-spacer"></span>
     {/if}
@@ -249,8 +250,10 @@
       onclick={() => toggleable && toggleValues(node.id)}
       oncontextmenu={(e) => openMenu(e, node)}
       onmouseenter={() => onHover(node.id)}
-      onmouseleave={() => onHover(null)}>{node.name}</button
+      onmouseleave={() => onHover(null)}
     >
+      {node.name}
+    </button>
     {#if node.loc && openInEditor}
       <a
         class="act source"
@@ -260,24 +263,30 @@
         target="_blank"
         rel="noreferrer"
         title="Open in editor"
-        aria-label="Open in editor">&lt;/&gt;</a
+        aria-label="Open in editor"
       >
+        &lt;/&gt;
+      </a>
     {/if}
     <button
       class="act log"
       data-log={node.name}
       title="Log to console"
       aria-label="Log to console"
-      onclick={() => onLog(node)}>⎙</button
+      onclick={() => onLog(node)}
     >
+      ⎙
+    </button>
     {#if toggleable}
       <button
         class="act values-toggle"
         data-values={node.name}
         aria-expanded={open}
         title={open ? 'Hide values' : 'Show values'}
-        onclick={() => toggleValues(node.id)}>{open ? '(−)' : '(+)'}</button
+        onclick={() => toggleValues(node.id)}
       >
+        {open ? '(−)' : '(+)'}
+      </button>
     {/if}
     {#if open}
       <ul class="values">
@@ -301,15 +310,19 @@
               data-copy={`${node.name}.${sym}`}
               title="Copy value"
               aria-label="Copy value"
-              onclick={() => onCopy(val)}>⧉</button
+              onclick={() => onCopy(val)}
             >
+              ⧉
+            </button>
             <button
               class="act"
               data-global={`${node.name}.${sym}`}
               title="Store as window.$r"
               aria-label="Store as window.$r"
-              onclick={() => onStoreGlobal(node.id, sym, val)}>$r</button
+              onclick={() => onStoreGlobal(node.id, sym, val)}
             >
+              $r
+            </button>
           </li>
         {/each}
       </ul>
@@ -360,8 +373,9 @@
           title={view.isExpanded(node.id) ? 'Collapse' : 'Expand'}
           aria-label={view.isExpanded(node.id) ? 'Collapse' : 'Expand'}
           onclick={() => setCollapsed(node.id, view.isExpanded(node.id))}
-          >{view.isExpanded(node.id) ? '▾' : '▸'}</button
         >
+          {view.isExpanded(node.id) ? '▾' : '▸'}
+        </button>
       {:else}
         <span class="twirl-spacer"></span>
       {/if}
@@ -380,8 +394,10 @@
         }}
         onmouseleave={() => {
           if (!navByKeyboard) onHover(null);
-        }}>{node.name}</button
+        }}
       >
+        {node.name}
+      </button>
     </li>
   {/if}
 {/snippet}
