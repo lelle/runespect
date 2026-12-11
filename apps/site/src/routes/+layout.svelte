@@ -42,11 +42,11 @@
     </a>
     <span class="pages">
       <a href="{root}demo/" data-sveltekit-reload>Demo</a>
-      <a href={`${root}docs/`} aria-current={section === 'docs' ? 'page' : undefined}>Docs</a>
+      <a href="{root}docs/" aria-current={section === 'docs' ? 'page' : undefined}>Docs</a>
     </span>
     <span class="out">
       <ThemeSwitch />
-      <a href={REPO} aria-label="GitHub">
+      <a href={REPO} rel="external" aria-label="GitHub">
         <!-- GitHub's mark, from Primer Octicons (MIT). -->
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
           <path
@@ -63,17 +63,18 @@
 
 <footer class="site">
   <p>
-    <a href={REPO}>GitHub</a> · <a href={`${root}docs/`}>Docs</a> ·
-    <a href={CHROME_WEB_STORE}>Chrome Web Store</a> · MIT licence
+    <a href={REPO} rel="external">GitHub</a> · <a href="{root}docs/">Docs</a> ·
+    <a href={CHROME_WEB_STORE} rel="external">Chrome Web Store</a> · MIT licence
   </p>
   <p>
     {#if data.build.unreleased}
       Built from main{#if data.build.commit}
-        at <a href="{REPO}/commit/{data.build.commit}">{data.build.commit}</a>{/if}, after runespect
+        at <a href="{REPO}/commit/{data.build.commit}" rel="external">{data.build.commit}</a>{/if},
+      after runespect
       {data.build.version}
     {:else}
       Built from runespect {data.build.version}{#if data.build.commit}
-        · <a href="{REPO}/commit/{data.build.commit}">{data.build.commit}</a>{/if}
+        · <a href="{REPO}/commit/{data.build.commit}" rel="external">{data.build.commit}</a>{/if}
     {/if}
   </p>
   <p>Visits are counted by <a href={counterPrivacy}>GoatCounter</a>, without cookies.</p>

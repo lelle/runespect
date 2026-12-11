@@ -1,11 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { relativeHref } from '#lib/paths.ts';
+  import { resolve } from '$app/paths';
   import '#lib/docs.css';
 
   let { data } = $props();
 
-  const here = $derived(data.page.path);
+  const root = resolve('/');
   const groups = $derived(
     Object.entries(Object.groupBy(data.menu.slice(1), (page) => page.group)) as [
       string,
@@ -65,7 +65,7 @@
 {#snippet item(target: (typeof data.menu)[number])}
   <li>
     <a
-      href={relativeHref(here, target.path)}
+      href="{root}{target.path}"
       aria-current={target.file === data.page.file ? 'page' : undefined}
       onclick={() => narrow() && (menu.open = false)}
     >
@@ -102,7 +102,7 @@
     {@html data.doc.html}
     <nav class="pager" aria-label="Previous and next">
       {#if data.pager.prev}
-        <a class="prev" href={relativeHref(here, data.pager.prev.path)}>
+        <a class="prev" href="{root}{data.pager.prev.path}">
           <span class="dir">← Previous</span><span class="group">{data.pager.prev.group}</span><span
             class="name"
           >
@@ -111,7 +111,7 @@
         </a>
       {/if}
       {#if data.pager.next}
-        <a class="next" href={relativeHref(here, data.pager.next.path)}>
+        <a class="next" href="{root}{data.pager.next.path}">
           <span class="dir">Next →</span><span class="group">{data.pager.next.group}</span><span
             class="name"
           >

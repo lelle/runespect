@@ -45,7 +45,7 @@
     "@types/node": "26.6.11",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.16.0",
-    "eslint-plugin-svelte": "3.23.0",
+    "eslint-plugin-svelte": "3.24.1",
     "globals": "17.15.0",
     "jscpd": "5.4.3",
     "knip": "6.51.1",
