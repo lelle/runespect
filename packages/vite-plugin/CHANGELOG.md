@@ -1,5 +1,13 @@
 # @runespect/vite-plugin
 
+## 0.3.1
+
+### Patch Changes
+
+- [#68](https://github.com/lelle/runespect/pull/68) [`ce59258`](https://github.com/lelle/runespect/commit/ce592589f8efc7f71c0532d1946ff755da0b63d6) Thanks [@lelle](https://github.com/lelle)! - `@runespect/vite-plugin` depends on magic-string 1 instead of 0.30. magic-string 1 is ESM only, which the plugin already is.
+- Updated dependencies []:
+  - @runespect/agent@0.3.1
+
 ## 0.3.0
 
 ### Minor Changes

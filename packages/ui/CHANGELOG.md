@@ -1,5 +1,17 @@
 # @runespect/ui
 
+## 0.3.1
+
+### Patch Changes
+
+- [#70](https://github.com/lelle/runespect/pull/70) [`b75f074`](https://github.com/lelle/runespect/commit/b75f0744b5085ca1cdb3aad0adb6d7f43e127778) Thanks [@lelle](https://github.com/lelle)! - The panel's menus (settings, ☰, the page list and the node menu) are the browser's popovers. Escape closes one level at a time and gives focus back to the button that opened it, and in a narrow panel the page list opens inside ☰ instead of replacing it.
+
+- [#70](https://github.com/lelle/runespect/pull/70) [`b75f074`](https://github.com/lelle/runespect/commit/b75f0744b5085ca1cdb3aad0adb6d7f43e127778) Thanks [@lelle](https://github.com/lelle)! - In a narrow panel, the page list opened from ☰ → Page takes focus on the page followed, so the keyboard can move on to the other pages instead of falling back to the start of the panel.
+
+- [#63](https://github.com/lelle/runespect/pull/63) [`abeb83c`](https://github.com/lelle/runespect/commit/abeb83c7920f92d5cf75add1f3cb64c865c18092) Thanks [@lelle](https://github.com/lelle)! - A narrow panel, such as DevTools docked to the side, no longer squeezes its toolbar: below 600 px it keeps pick, the filter and a status dot, and moves hide, the status and page chips and the settings into one ☰ menu.
+- Updated dependencies []:
+  - @runespect/agent@0.3.1
+
 ## 0.3.0
 
 ### Minor Changes
