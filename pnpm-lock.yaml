@@ -455,8 +455,8 @@ importers:
         specifier: workspace:*
         version: link:../agent
       magic-string:
-        specifier: ^0.30.21
-        version: 0.30.21
+        specifier: ^1.4.5
+        version: 1.4.5
     devDependencies:
       '@runespect/ui':
         specifier: workspace:*
