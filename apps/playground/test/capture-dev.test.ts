@@ -1,4 +1,4 @@
-import { test, expect, beforeEach, afterEach } from 'vitest';
+import { test, expect, beforeAll, beforeEach, afterEach } from 'vitest';
 import * as real from 'svelte/internal/client';
 import { mount, unmount, flushSync } from 'svelte';
 import { compile } from 'svelte/compiler';
@@ -12,6 +12,15 @@ import { svelteAtLeast } from './svelte-version';
 const recordedTest = test.skipIf(!svelteAtLeast('5.34.0'));
 const g = globalThis as any;
 let runtime: Record<string, unknown>;
+
+// component() drops a compiled component's imports, so the side-effect-only ones it would have
+// loaded (newer Svelte sets up its DOM operations that way) are loaded here instead.
+beforeAll(async () => {
+  const { js } = compile('', { generate: 'client', dev: true });
+  for (const [, specifier] of js.code.matchAll(/^import '([^']+)';$/gm)) {
+    await import(/* @vite-ignore */ specifier);
+  }
+});
 
 beforeEach(() => {
   delete g.__RS_COLLECTOR__;

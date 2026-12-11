@@ -60,9 +60,10 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },
-    // The same app under a base path, for agent-loading.spec.ts.
+    // The same app under a base path, for agent-loading.spec.ts. Vite refuses a second dev server
+    // for one project unless its lock is bypassed.
     {
-      command: `pnpm --filter playground dev --port ${new URL(BASE_URL).port} --strictPort --base ${new URL(BASE_URL).pathname}`,
+      command: `pnpm --filter playground dev --port ${new URL(BASE_URL).port} --strictPort --base ${new URL(BASE_URL).pathname} --bypass-lock`,
       url: BASE_URL,
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
