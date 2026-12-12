@@ -1,5 +1,13 @@
 # @runespect/vite-plugin
 
+## 0.3.2
+
+### Patch Changes
+
+- [#73](https://github.com/lelle/runespect/pull/73) [`5ab5634`](https://github.com/lelle/runespect/commit/5ab56341c3e483fe6e20b94a0d4ed3acebd3e72d) Thanks [@lelle](https://github.com/lelle)! - A request to `/__runespect/` with a very long path, such as thousands of dots, no longer holds the dev server up while the panel route looks for a file extension.
+- Updated dependencies []:
+  - @runespect/agent@0.3.2
+
 ## 0.3.1
 
 ### Patch Changes
