@@ -15,8 +15,7 @@ export function importsSvelteInternal(code: string): boolean {
  * reference the svelte internals module; leaves everything else intact.
  */
 export function rewriteSvelteInternalImport(code: string, wrapperUrl: string): string {
-  return code.replace(
-    /((?:from|import)\s*['"])([^'"]*svelte[_/]internal[_/]client[^'"]*)(['"])/g,
-    (_m, pre: string, _spec: string, post: string) => `${pre}${wrapperUrl}${post}`,
+  return code.replace(/((?:from|import)\s*['"])([^'"\n]*)(['"])/g, (whole, pre, spec, post) =>
+    SVELTE_INTERNAL.test(spec) ? `${pre}${wrapperUrl}${post}` : whole,
   );
 }
