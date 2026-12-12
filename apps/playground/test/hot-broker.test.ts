@@ -238,3 +238,11 @@ test('a module is instrumented only while the dev server runs', () => {
     else process.env.RUNESPECT_DEV_SERVER = flag;
   }
 });
+
+// The path comes from a request to the dev server; a long one must not hold it up.
+test('panelAssetPath answers a path of many dots at once', () => {
+  const path = `/__runespect/${'.'.repeat(100_000)}/`;
+  const started = performance.now();
+  expect(panelAssetPath(path)).toBe('index.html');
+  expect(performance.now() - started).toBeLessThan(200);
+});
