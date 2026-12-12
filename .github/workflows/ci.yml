@@ -172,6 +172,10 @@ jobs:
       - name: Unit + component tests on the lowest Svelte
         if: matrix.unit
         run: |
-          printf 'overrides:\n  svelte: ${{ matrix.svelte }}\n' >> pnpm-workspace.yaml
+          if grep -q '^overrides:$' pnpm-workspace.yaml; then
+            sed -i 's/^overrides:$/overrides:\n  svelte: ${{ matrix.svelte }}/' pnpm-workspace.yaml
+          else
+            printf 'overrides:\n  svelte: ${{ matrix.svelte }}\n' >> pnpm-workspace.yaml
+          fi
           pnpm install --no-frozen-lockfile --ignore-scripts
           pnpm --filter playground test
