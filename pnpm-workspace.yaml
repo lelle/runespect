@@ -2,3 +2,6 @@ packages:
   - packages/*
   - apps/*
 minimumReleaseAge: 10080
+
+overrides:
+  css-select@5: ^7.0.0
