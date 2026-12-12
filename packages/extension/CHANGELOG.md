@@ -1,5 +1,11 @@
 # @runespect/extension
 
+## 0.3.2
+
+### Patch Changes
+
+- [#71](https://github.com/lelle/runespect/pull/71) [`a60ba0f`](https://github.com/lelle/runespect/commit/a60ba0f85f3277f3f327517345da772599353bb8) Thanks [@lelle](https://github.com/lelle)! - The extension needs Chrome 114 or newer, as the panel does everywhere: its menus are popovers, which Chrome 111 to 113 cannot open.
+
 ## 0.3.1
 
 ### Patch Changes
