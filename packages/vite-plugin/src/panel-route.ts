@@ -21,7 +21,9 @@ export function panelAssetPath(url: string, base = '/'): string | null {
   if (pathname !== route && !pathname.startsWith(`${route}/`)) return null;
   const rest = pathname.slice(route.length).replace(/^\//, '');
   if (rest.split(/[\\/]/).includes('..')) return null;
-  if (!/\.[^/]+$/.test(rest)) return 'index.html';
+  const name = rest.slice(rest.lastIndexOf('/') + 1);
+  const dot = name.indexOf('.');
+  if (dot < 0 || dot === name.length - 1) return 'index.html';
   return rest;
 }
 
