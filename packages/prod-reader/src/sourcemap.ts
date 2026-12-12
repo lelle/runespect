@@ -79,7 +79,7 @@ export function runeFieldNames(source: string): { state: string[]; derived: stri
 }
 
 function isReassigned(source: string, name: string): boolean {
-  const n = name.replace(/\$/g, '\\$');
+  const n = RegExp.escape(name);
   const not = '(?<![\\w$.])';
   return new RegExp(
     `${not}${n}\\s*(?:[-+*/%&|^]|\\*\\*|<<|>>>?|&&|\\|\\||\\?\\?)?=(?![=>])` +
